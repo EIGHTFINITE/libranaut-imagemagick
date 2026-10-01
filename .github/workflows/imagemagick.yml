@@ -28,7 +28,7 @@ jobs:
         libranaut_dir_id=${libranaut_full_id::-3}
         libranaut_file_id=${libranaut_full_id: -3}
         libranaut_in_file=orig.${{ inputs.filetype }}
-        curl -sSo $libranaut_in_file "${{ secrets.WORKFLOW_DOWNLOAD }}$libranaut_dir_id/$libranaut_file_id/$libranaut_in_file"
+        curl --retry 12 --retry-all-errors -fsSo $libranaut_in_file "${{ secrets.WORKFLOW_DOWNLOAD }}$libranaut_dir_id/$libranaut_file_id/$libranaut_in_file"
         echo "libranaut_in_file=$libranaut_in_file" >> $GITHUB_ENV
     - name: Process
       shell: bash
@@ -45,4 +45,4 @@ jobs:
     - name: Upload
       shell: bash
       run: |
-        curl -sS -X POST -H "Content-Type: multipart/form-data" -F "imgzip=@orig.zip" -F "res=@res.txt" "${{ secrets.WORKFLOW_UPLOAD }}${{ inputs.fileid }}"
+        curl --retry 12 --retry-all-errors -fsS -X POST -H "Content-Type: multipart/form-data" -F "imgzip=@orig.zip" -F "res=@res.txt" "${{ secrets.WORKFLOW_UPLOAD }}${{ inputs.fileid }}"
